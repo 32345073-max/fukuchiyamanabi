@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FUKUCHIYAMA NAVI（ふくちやまナビ）｜知らなかった福知山に、出会おう。</title>
+  <meta name="description" content="京都府福知山市のカフェ・グルメ、温泉、ショッピング、地域イベントをまとめたお出かけWebマガジン「FUKUCHIYAMA NAVI（ふくちやまナビ）」。今日どこ行く？今週末何する？が見つかります。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <!-- =========================================================
+       TOP STICKY HEADER
+  ========================================================== -->
+  <div id="notice" role="status">イベントを読み込んでいます…</div>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo" aria-label="FUKUCHIYAMA NAVI トップへ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="10" fill="#E85D3F"/>
+            <path d="M7 24L10 18H22L25 24H7Z" fill="#FFFDF9" opacity="0.9"/>
+            <rect x="11" y="13" width="10" height="5" rx="1" fill="#FFFDF9"/>
+            <path d="M9 13.5L16 8L23 13.5H9Z" fill="#1E293B"/>
+            <circle cx="23.5" cy="8.5" r="2.5" fill="#FBBF24"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong class="brand-en">FUKUCHIYAMA NAVI</strong>
+          <span class="brand-jp">ふくちやまナビ</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="メインナビゲーション">
+        <a href="#stores" class="nav-link">店舗・施設</a>
+        <a href="#pickup" class="nav-link">特集</a>
+        <a href="#events" class="nav-link">イベント一覧</a>
+        <a href="#area-map" class="nav-link">会場マップ</a>
+        <a href="#mood-finder" class="nav-link">お楽しみガチャ</a>
+      </nav>
+
+      <div class="header-actions">
+
+        <button id="open-favorites-btn" class="btn-favorites-pill" type="button" aria-label="お気に入りリストを開く">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span class="hide-sm">行きたい</span>
+          <span id="favorites-count" class="fav-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main hidden>
+    <!-- =========================================================
+         HERO SECTION (Editorial Magazine Style)
+    ========================================================== -->
+    <section class="hero-section">
+      <div class="hero-bg-blobs" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="hero-pills-row">
+            <span class="pill-tag pill-warm">
+              <span class="pulse-dot"></span>
+              京都府福知山市のお出かけガイド
+            </span>
+          </div>
+
+          <h1 class="hero-heading">
+            知らなかった福知山に、<br />
+            <span class="highlight-underline">出会おう。</span>
+          </h1>
+
+          <p class="hero-lead">
+            福知山城下の路地裏カフェから、ショッピング、温泉、ジム、地域のお祭りまで。<br />
+            街のお店や施設の「いま行きたい！」をわかりやすくまとめた、お出かけ案内サイトです。
+          </p>
+
+          <!-- Simple Keyword Search -->
+          <div class="hero-search-panel">
+            <form id="hero-search-form" class="search-box" role="search">
+              <select id="search-scope" aria-label="検索対象"><option value="stores">店舗</option><option value="events">イベント</option></select><svg hidden class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="店名・住所・業種で検索"
+                aria-label="キーワード"
+              />
+              <button type="submit" class="search-submit-btn">探す</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" data-delay="120">
+          <div class="hero-art-frame">
+            <img
+              src="./assets/hero.webp"
+              alt="桜に囲まれた福知山城"
+              class="hero-art-img"
+            />
+            
+            <div class="hero-floating-card floating-bottom">
+              <div class="floating-stat-num" id="store-count">…</div>
+              <div class="floating-stat-label">掲載中の<br />店舗・施設</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+<section id="stores" class="container">
+ <span class="section-eyebrow">LOCAL DIRECTORY</span>
+ <h2 class="section-title">店舗・施設を探す</h2>
+ <div class="store-tools">
+  <input id="store-query" aria-label="店舗検索" type="search" placeholder="店名・住所・業種を入力">
+  <select id="store-group" aria-label="店舗分類"><option value="">すべての分類</option></select>
+  <button id="store-clear">クリア</button>
+ </div>
+ <p id="store-result" role="status"></p>
+ <div id="store-list"></div>
+ <button hidden id="store-more">さらに表示</button>
+ <a href="#events" id="event-summary">イベント一覧へ</a>
+</section>
+
+
+    <!-- =========================================================
+         FEATURED EVENTS ("注目のイベント")
+    ========================================================== -->
+    <section id="pickup" class="pickup-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">FEATURED EVENTS</span>
+            <h2 class="section-title">注目のイベント</h2>
+          </div>
+          <p class="section-desc">特集に指定されたイベントを表示しています。</p>
+        </div>
+
+        <div id="pickup-grid" class="pickup-grid">
+          <!-- Populated dynamically from JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MAIN EVENT EXPLORER (Categories + Area + Event Cards)
+    ========================================================== -->
+    <section id="events" class="events-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">EVENT &amp; SPOT DIRECTORY</span>
+            <h2 class="section-title">カテゴリからイベントを探す</h2>
+          </div>
+          <div class="sort-control">
+            <label for="sort-select" class="sr-only">並び替え</label>
+            <select id="sort-select" class="sort-select">
+              <option value="featured">特集・開催日順</option>
+              <option value="date">開催日が近い順</option>
+              <option value="name">イベント名順</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Tabs with Distinct Theme Colors -->
+        <div id="category-tabs" class="category-tabs reveal" role="tablist" aria-label="イベントカテゴリ">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Area Filter Row & Active Status -->
+        <div class="filter-subbar reveal">
+          <div id="area-pills" class="area-pills" aria-label="エリア絞り込み">
+            <!-- Populated dynamically by JS -->
+          </div>
+          <div class="result-meta">
+            <span id="result-count-label">0件のイベントを表示中</span>
+            <button id="reset-filters-btn" class="reset-link" type="button" hidden>条件をリセット</button>
+          </div>
+        </div>
+
+        <!-- Event Cards Grid -->
+        <div id="events-grid" class="events-grid">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon">🧭</div>
+          <h3>条件に合うイベントが見つかりませんでした</h3>
+          <p>検索キーワードやエリア・カテゴリの絞り込みをゆるめてみてください。</p>
+          <button id="empty-reset-btn" class="btn-primary-pill" type="button">すべてのイベントを表示する</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         REAL INTERACTIVE SHOP & FACILITY MAP ("お店・施設マップ")
+    ========================================================== -->
+    <p id="mapNote" role="status"></p><section id="area-map" class="map-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">REAL LOCATION MAP</span>
+            <h2 class="section-title">イベント会場マップ</h2>
+          </div>
+          <p class="section-desc">地図上のピンや右側の一覧を押すと、それぞれのお店・施設の場所と詳細を確認できます。</p>
+        </div>
+
+        <div class="map-layout reveal">
+          <div class="map-canvas-card">
+            <div id="real-map" class="real-map-canvas" role="region" aria-label="福知山市の店舗・施設マップ"></div>
+          </div>
+
+          <aside id="area-detail-panel" class="area-detail-panel">
+            <!-- Populated dynamically by JS -->
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         BONUS FUN CORNER ("おまかせガチャ")
+    ========================================================== -->
+    <section id="mood-finder" class="mood-section reveal">
+      <div class="container">
+        <div class="mood-card">
+          <div class="mood-header">
+            <div>
+              <span class="section-eyebrow">FUN CORNER • 迷ったときはコレ！</span>
+              <h2 class="mood-title">おまかせガチャ</h2>
+            </div>
+            <button id="random-pick-btn" class="btn-gacha" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+              おまかせガチャ！
+            </button>
+          </div>
+
+          <!-- Result strip shown when a mood or random pick is triggered -->
+          <div id="mood-result-box" class="mood-result-box" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid footer-grid-2col">
+      <div class="footer-brand">
+        <div class="brand-logo footer-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="10" fill="#E85D3F"/>
+              <path d="M7 24L10 18H22L25 24H7Z" fill="#FFFDF9" opacity="0.9"/>
+              <rect x="11" y="13" width="10" height="5" rx="1" fill="#FFFDF9"/>
+              <path d="M9 13.5L16 8L23 13.5H9Z" fill="#1E293B"/>
+              <circle cx="23.5" cy="8.5" r="2.5" fill="#FBBF24"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong class="brand-en">FUKUCHIYAMA NAVI</strong>
+            <span class="brand-jp">ふくちやまナビ</span>
+          </span>
+        </div>
+        <p class="footer-tagline">「知らなかった福知山に、出会おう。」<br />京都府福知山市の街・お店・人の魅力をつなぐお出かけガイド。</p>
+      </div>
+
+      <div class="footer-links">
+        <h4>カテゴリから探す</h4>
+        <ul>
+          <li><button type="button" class="footer-cat-link" data-category="gourmet">グルメ・カフェ</button></li>
+          <li><button type="button" class="footer-cat-link" data-category="shopping">ショッピング</button></li>
+          <li><button type="button" class="footer-cat-link" data-category="onsen">温泉・癒し</button></li>
+          <li><button type="button" class="footer-cat-link" data-category="sports">スポーツ</button></li>
+          <li><button type="button" class="footer-cat-link" data-category="festival">地域イベント</button></li>
+          <li><button type="button" class="footer-cat-link" data-category="culture">体験・カルチャー</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© 2026 FUKUCHIYAMA NAVI（ふくちやまナビ）</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       EVENT DETAIL MODAL
+  ========================================================== -->
+  <div id="event-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <button id="modal-close-btn" class="modal-close-btn" type="button" aria-label="閉じる">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div id="modal-body" class="modal-body">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FAVORITES SLIDE-OVER DRAWER
+  ========================================================== -->
+  <div id="favorites-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="行きたいイベントリスト" hidden>
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <span class="section-eyebrow">MY WEEKEND PLAN</span>
+          <h3>行きたいイベント</h3>
+        </div>
+        <button id="drawer-close-btn" class="drawer-close-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div id="favorites-list" class="drawer-body">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script async id="leaflet-lib" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="./scripts/catalog.js"></script>
+<script src="./scripts/data.js"></script>
+<script src="./scripts/app.js"></script>
+<script src="./scripts/stores.js"></script>
+<script src="./scripts/load.js"></script>
+</body></html>
