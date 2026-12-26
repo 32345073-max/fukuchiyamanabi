@@ -27,6 +27,22 @@
       "price": "",
       "excerpt": "",
       "isPickup": false
+    },
+    {
+      "id": "evt-003",
+      "title": "夢を語れ",
+      "venue": "ｃｓ",
+      "address": "ｆｖｆｆｖｆｃｄｆ",
+      "category": "gourmet",
+      "area": "castle",
+      "startDate": "2027-01-12",
+      "endDate": "2027-01-13",
+      "time": "",
+      "price": "",
+      "excerpt": "楽しいおいしい",
+      "isPickup": true,
+      "organizer": "ｄｆ",
+      "image": "https://32345073-max.github.io/fukuchiyamanabi/assets/7F5C6794-8210-49F3-BFE6-B9D6B63537B4.jpg"
     }
   ]
 }
