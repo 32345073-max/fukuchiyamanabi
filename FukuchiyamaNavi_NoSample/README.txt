@@ -1,0 +1,1 @@
+ZIPをすべて展開し、docs 内の index.html を開いてください。直接開くと調査版の店舗を読み込みます。スプレッドシートとは連動しません。GitHub Pages を更新する際は docs/index.html、docs/styles/main.css、docs/scripts/load.js のみを上書きしてください。docs/data 内は空のため上書きしないでください。preview-data.js は公開不要です。
