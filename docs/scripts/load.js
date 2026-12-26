@@ -19,13 +19,14 @@ async function boot(){
  let data;
  try{
   data=Navi.read(await getCatalog('events'));
-  info.textContent=data.demo?'確認用 ｜ 店舗は調査時点の未確認情報です。イベントは架空です。基準日 '+data.today:'';
+  info.textContent=data.demo?'パソコン用プレビュー ｜ 店舗は調査時点の情報です。スプレッドシートの更新は公開サイトに反映されます。':'';
   if(data.errors.length)info.textContent+=' イベントの不備 '+data.errors.length+' 件を除外。';
  }catch{
   data=Navi.read({events:[]});
   info.textContent='イベントを読み込めません。data/events.json を確認してください。店舗検索は利用できます。';
  }
  document.getElementById('event-summary').textContent=data.events.length?'掲載中のイベント '+data.events.length+'件':'掲載中のイベントはありません。';
+ if(location.protocol==='file:'&&!data.demo)info.textContent='プレビュー用ファイルが見つかりません。ZIPをすべて展開してください。';
  startApp(data);
  if(!data.demo)setInterval(()=>{if(data.today!==Navi.dateJP(new Date()))info.textContent='日付が変わりました。ページを再読み込みしてください。'},60000);
 }

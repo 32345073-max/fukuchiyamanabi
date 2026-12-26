@@ -12,17 +12,17 @@
   <link rel="stylesheet" href="./styles/main.css">
 </head>
 <body>
-<!-- =========================================================
+  <!-- =========================================================
        OPENING ANIMATION OVERLAY (2.8s - 3.2s Choreographed Intro)
   ========================================================== -->
-  <div id="opening-overlay" class="opening-overlay" role="dialog" aria-label="オープニングアニメーション">
+  <div id="opening-overlay" class="opening-overlay" hidden role="dialog" aria-label="オープニングアニメーション">
     <div class="opening-backdrop">
       <div class="opening-sun"></div>
       <div class="opening-glow"></div>
     </div>
 
     <button id="skip-opening-btn" class="opening-skip-btn" type="button" aria-label="オープニングをスキップ">
-      
+      スキップ
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
     </button>
 
@@ -177,6 +177,42 @@
     </div>
   </div>
 
+  <script>
+  (() => {
+    let openingTimer;
+    const openingOverlay = document.getElementById('opening-overlay');
+    const skipOpeningBtn = document.getElementById('skip-opening-btn');
+  function startOpeningAnimation() {
+    clearTimeout(openingTimer);
+    document.body.classList.add('is-opening-active');
+    openingOverlay.classList.remove('is-hidden');
+    openingOverlay.classList.add('is-replaying');
+
+    // Force reflow so all CSS keyframe animations restart cleanly
+    void openingOverlay.offsetWidth;
+    openingOverlay.classList.remove('is-replaying');
+
+    openingTimer = setTimeout(closeOpeningAnimation, 3000);
+  }
+
+  function closeOpeningAnimation() {
+    clearTimeout(openingTimer);
+    openingOverlay.classList.add('is-hidden');
+    document.body.classList.remove('is-opening-active');
+  }
+
+    skipOpeningBtn.addEventListener('click', closeOpeningAnimation);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeOpeningAnimation();
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('replay-opening-btn').addEventListener('click', startOpeningAnimation);
+    });
+    openingOverlay.hidden = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) closeOpeningAnimation();
+    else startOpeningAnimation();
+  })();
+  </script>
   <!-- =========================================================
        TOP STICKY HEADER
   ========================================================== -->
@@ -208,6 +244,10 @@
       </nav>
 
       <div class="header-actions">
+        <button id="replay-opening-btn" class="btn-ghost-pill" type="button" aria-label="オープニングを再生" title="オープニングアニメーションをもう一度見る">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span class="hide-sm">オープニング</span>
+        </button>
 
         <button id="open-favorites-btn" class="btn-favorites-pill" type="button" aria-label="お気に入りリストを開く">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -218,7 +258,7 @@
     </div>
   </header>
 
-  <main hidden>
+  <main>
     <!-- =========================================================
          HERO SECTION (Editorial Magazine Style)
     ========================================================== -->
@@ -495,5 +535,16 @@
 <script src="./scripts/data.js"></script>
 <script src="./scripts/app.js"></script>
 <script src="./scripts/stores.js"></script>
-<script src="./scripts/load.js"></script>
+<script>
+if(location.protocol==='file:'){
+  const local=document.createElement('script');
+  local.src='../preview-data.js';
+  const bootLocal=()=>{const s=document.createElement('script');s.src='./scripts/load.js';document.body.append(s)};
+  local.onload=bootLocal;
+  local.onerror=()=>{window.naviPreview={events:{events:[]},stores:{stores:[]}};bootLocal()};
+  document.body.append(local);
+}else{
+  const s=document.createElement('script');s.src='./scripts/load.js?v=2';document.body.append(s);
+}
+</script>
 </body></html>
