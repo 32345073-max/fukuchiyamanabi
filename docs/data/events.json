@@ -13,6 +13,20 @@
       "price": "",
       "excerpt": "qq",
       "isPickup": true
+    },
+    {
+      "id": "evt-002",
+      "title": "pppp",
+      "venue": "ｆｒｇｖ",
+      "address": "ｘｚ",
+      "category": "onsen",
+      "area": "castle",
+      "startDate": "2027-01-11",
+      "endDate": "2027-01-12",
+      "time": "",
+      "price": "",
+      "excerpt": "",
+      "isPickup": false
     }
   ]
 }
